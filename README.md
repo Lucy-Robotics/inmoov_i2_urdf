@@ -34,7 +34,7 @@ inmoov_i2_urdf/
 │   ├── robot_description/
 │   │   ├── urdf/properties.xacro                 # model_scale
 │   │   ├── urdf/robot_description.urdf.xacro     # links, joints, visuals, collisions, materials
-│   │   └── meshes/*.obj, *.stl                     # i2 visual OBJ + collision STL meshes (CC BY-NC, see LICENSE-ASSETS.md)
+│   │   └── meshes/full/                          # i2 OBJ/STL meshes + GLB copies (CC BY-NC, see LICENSE-ASSETS.md)
 │   ├── ros2_control/
 │   │   └── inmoov_ros2_control.xacro             # hardware interfaces (real / mock)
 │   └── gazebo/
@@ -59,7 +59,7 @@ inmoov_i2_urdf/
 
 ## Requirements
 
-ROS 2 Jazzy (Ubuntu 24.04) plus: `robot_state_publisher`, `controller_manager`, `rviz2`, `ros_gz_sim`, `ros_gz_bridge`, `gz_ros2_control`, `launch_ros`, `lucy_ros2_control`. The auto-cal script also needs **PyBullet** (already in the `lucy_ros2:jazzy` image, `pip` otherwise).
+ROS 2 Jazzy (Ubuntu 24.04) plus: `robot_state_publisher`, `controller_manager`, `rviz2`, `ros_gz_sim`, `ros_gz_bridge`, `gz_ros2_control`, `launch_ros`, `lucy_ros2_control`, `lucy_control_supervisor`.
 
 ```bash
 rosdep install --from-paths src --ignore-src -r -y
@@ -84,8 +84,8 @@ source install/setup.bash
 # URDF preview with sliders + RViz (no hardware, no controllers)
 ros2 launch inmoov_i2_urdf joint_preview.launch.py
 
-# Real robot: ros2_control + controllers (RViz in another terminal)
-ros2 launch inmoov_i2_urdf control.launch.py
+# Mock hardware: ros2_control + controllers (RViz in another terminal)
+ros2 launch inmoov_i2_urdf control.launch.py use_mock_hardware:=true
 ros2 launch inmoov_i2_urdf rviz_standalone.launch.py
 
 # gz-sim + ros2_control + optional RViz
@@ -93,8 +93,8 @@ ros2 launch inmoov_i2_urdf gazebo.launch.py                  # GUI
 ros2 launch inmoov_i2_urdf gazebo.launch.py headless:=true   # server-only, EGL render
 
 # Full stack (rosbridge + web panel) — from lucy_bringup
-ros2 launch lucy_bringup lucy.launch.py robot_package:=inmoov_i2_urdf real:=false rviz:=true
-ros2 launch lucy_bringup lucy.launch.py robot_package:=inmoov_i2_urdf gazebo:=true real:=false
+ros2 launch lucy_bringup lucy.launch.py robot_package:=inmoov_i2_urdf mode:=mock rviz:=true
+ros2 launch lucy_bringup lucy.launch.py robot_package:=inmoov_i2_urdf mode:=sim
 ```
 
 Common arguments:
@@ -129,8 +129,9 @@ ros2 run xacro xacro description/urdf/inmoov.urdf.xacro \
 ## Tests and CI
 
 ```bash
-colcon build --symlink-install --packages-select inmoov_i2_urdf lucy_ros2_control \
+colcon build --symlink-install --packages-up-to inmoov_i2_urdf lucy_config_generator \
   --cmake-args -DBUILD_TESTING=ON
+source install/setup.bash
 colcon test --packages-select inmoov_i2_urdf --event-handlers console_direct+
 colcon test-result --verbose
 ```
@@ -146,7 +147,7 @@ python3 -m pytest src/inmoov_i2_urdf/test/ \
   --cov-report=html:build/coverage_html/inmoov_i2_urdf
 ```
 
-CI: `.github/workflows/ci.yml` builds `inmoov_i2_urdf` + `lucy_ros2_control`, runs `colcon test`, then `pytest-cov`. Cobertura XML + HTML are uploaded to Codecov (flag `inmoov_i2_urdf`) when `CODECOV_TOKEN` is set.
+CI: `.github/workflows/ci.yml` builds the workspace up to `inmoov_i2_urdf` and `lucy_config_generator`, runs `colcon test`, then `pytest-cov`. Cobertura XML + HTML are uploaded to Codecov (flag `inmoov_i2_urdf`) when `CODECOV_TOKEN` is set.
 
 ## Documentation map
 

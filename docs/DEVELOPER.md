@@ -200,13 +200,13 @@ After calibration, validate in the full stack:
 
 ```bash
 # Mock-hardware path (LucySystemHardware with publish_actuators:=false; no Gazebo, no real motors)
-ros2 launch lucy_bringup lucy.launch.py robot_package:=inmoov_i2_urdf real:=false rviz:=true
+ros2 launch lucy_bringup lucy.launch.py robot_package:=inmoov_i2_urdf mode:=mock rviz:=true
 
 # Headless Gazebo (server-only with EGL rendering — camera sensors keep producing frames)
-ros2 launch lucy_bringup lucy.launch.py robot_package:=inmoov_i2_urdf gazebo:=true headless:=true
+ros2 launch lucy_bringup lucy.launch.py robot_package:=inmoov_i2_urdf mode:=sim headless:=true
 
 # Gazebo with GUI + RViz (X11 required)
-ros2 launch lucy_bringup lucy.launch.py robot_package:=inmoov_i2_urdf gazebo:=true rviz:=true
+ros2 launch lucy_bringup lucy.launch.py robot_package:=inmoov_i2_urdf mode:=sim rviz:=true
 ```
 
 Hot-reload after editing the URDF:
@@ -269,10 +269,4 @@ CI (`.github/workflows/ci.yml`) runs the same tests, then `pytest-cov` for `test
 
 ## 12. Contributing
 
-The root `CONTRIBUTING.md` carries the GPL-3.0 "contributing" wording expected by `ament_copyright`; `LICENSE` is at the root.
-
-- Open issues and merge requests on the host for this repository.
-- Match ROS 2 / ament style; run `colcon test --packages-select inmoov_i2_urdf` before submitting.
-- Update this guide or the root `README.md` whenever the layout or workflow changes.
-
-See `CODE_OF_CONDUCT.md` at the repository root.
+See [CONTRIBUTING.md](../CONTRIBUTING.md).

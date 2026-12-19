@@ -1,0 +1,6 @@
+{
+  "checks": [
+    { "name": "workflows", "run": ["actionlint"], "platforms": ["linux"] },
+    { "name": "tests", "run": ["python3", "-m", "pytest", "test"], "platforms": ["linux"] }
+  ]
+}
